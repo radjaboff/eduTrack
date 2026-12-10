@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* EduTrack Midnight Sapphire Blue dizayn tizimi rang tokenlari */
+:root {
+  color-scheme: dark;
+
+  --color-primary-50: rgba(59, 130, 246, 0.16);
+  --color-primary-100: rgba(59, 130, 246, 0.28);
+  --color-primary-600: #3b82f6;
+  --color-primary-700: #2563eb;
+  --color-accent-cyan: #06b6d4;
+
+  --color-bg: #0f1a30;
+  --color-sidebar: #0b1325;
+  --color-surface: #172542;
+  --color-surface-elevated: #1f3054;
+  --color-border: #2a3e66;
+  --color-border-hover: #3d568a;
+
+  --color-text: #f8fafc;
+  --color-muted: #9db0d1;
+
+  --color-success: #34d399;
+  --color-success-bg: rgba(16, 185, 129, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(245, 158, 11, 0.16);
+  --color-danger: #fb7185;
+  --color-danger-bg: rgba(244, 63, 94, 0.16);
+  --color-info: #38bdf8;
+  --color-info-bg: rgba(14, 165, 233, 0.16);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background-color: var(--color-bg);
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      rgba(56, 189, 248, 0.14),
+      transparent
+    );
+    background-attachment: fixed;
+    color: var(--color-text);
+    overflow-x: hidden;
+  }
+
+  /* Matn belgilash rangi */
+  ::selection {
+    background-color: rgba(59, 130, 246, 0.35);
+    color: #f8fafc;
+  }
+
+  /* Klaviatura fokus halqasi (TZ 4.8 qulaylik talabi) */
+  *:focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+
+  /* To'q ko'k rejim uchun scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b1325;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a3e66;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d568a;
+  }
+}
+
+/* Raqamlarni ustunlarda tekis chiqarish uchun tabular-nums yordamchisi */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

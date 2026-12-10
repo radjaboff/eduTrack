@@ -1,0 +1,27 @@
+spring:
+  jpa:
+    # Dev rejimda SQL so'rovlarni konsolda ko'rsatadi (qaysi so'rov ketayotganini bilish uchun)
+    show-sql: true
+    properties:
+      hibernate:
+        # SQL'ni chiroyli formatlaydi
+        format_sql: true
+  datasource:
+    # Testda parol .env dan emas, shu yerdan olinadi (baza URL'ini Testcontainers o'zi beradi)
+    password: test
+
+
+logging:
+  level:
+    # O'z kodimizning log darajasi: dev'da batafsil
+    com.edutrack: DEBUG
+
+
+app:
+  jwt:
+    # Faqat test uchun zaif kalit (32 bayt, Base64); haqiqiy muhitda ishlatilmaydi
+    secret: YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=
+  bootstrap:
+    # Testda yaratiladigan super admin ma'lumotlari
+    super-admin-phone: "+998900000000"
+    super-admin-password: SuperParol123

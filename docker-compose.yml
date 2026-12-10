@@ -1,0 +1,30 @@
+services:
+  # Lokal ishlab chiqish uchun PostgreSQL
+  db:
+    # PostgreSQL 16 yengil (alpine) versiyasi
+    image: postgres:16-alpine
+    # Konteyner nomi
+    container_name: edutrack-db
+    environment:
+      # Yaratiladigan baza nomi (.env dan)
+      POSTGRES_DB: ${DB_NAME}
+      # Baza foydalanuvchisi (.env dan)
+      POSTGRES_USER: ${DB_USER}
+      # Baza paroli (.env dan)
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # Kompyuterdagi port -> konteyner ichidagi port
+      - "${DB_PORT}:5432"
+    volumes:
+      # Ma'lumotlar konteyner o'chganda ham saqlanib qoladi
+      - edutrack_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Baza tayyorligini tekshiradi
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  # Baza ma'lumotlari saqlanadigan nomlangan volume
+  edutrack_pgdata:
