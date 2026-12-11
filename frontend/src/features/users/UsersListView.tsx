@@ -5,10 +5,12 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   Ban,
   CheckCircle2,
+  Download,
   ExternalLink,
   KeyRound,
   MoreVertical,
   Pencil,
+  Phone,
   Plus,
   Search,
   Trash2,
@@ -25,7 +27,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
-import { formatDate, formatPhone } from '@/lib/format';
+import { downloadCsvFile } from '@/lib/exportCsv';
+import { formatDate, formatPhone, todayTashkentIso } from '@/lib/format';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { CreateUserModal, EditUserModal, ResetPasswordModal } from './UserModals';
 
@@ -223,6 +226,15 @@ export function UsersListView({
               Ochish
             </DropdownMenu.Item>
           )}
+          <DropdownMenu.Item asChild>
+            <a
+              href={`tel:${row.phone}`}
+              className="flex cursor-pointer items-center gap-2 rounded-control px-2.5 py-2 text-sm text-text outline-none hover:bg-white/5"
+            >
+              <Phone className="h-4 w-4 text-muted" />
+              Qo&apos;ng&apos;iroq qilish
+            </a>
+          </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => setEditingUser(row)}
             className="flex cursor-pointer items-center gap-2 rounded-control px-2.5 py-2 text-sm text-text outline-none hover:bg-white/5"
@@ -277,6 +289,24 @@ export function UsersListView({
   );
 
   const pageData = usersQuery.data;
+  const pageItems = pageData?.content ?? [];
+
+  const handleExportCsv = () => {
+    if (pageItems.length === 0) return;
+    downloadCsvFile(
+      `${role.toLowerCase()}_${todayTashkentIso()}.csv`,
+      ['ID', 'Ism', 'Familiya', 'Telefon', 'Holat', 'Yaratilgan sana'],
+      pageItems.map((u) => [
+        u.id,
+        u.firstName,
+        u.lastName,
+        formatPhone(u.phone),
+        u.status === 'ACTIVE' ? 'Faol' : 'Bloklangan',
+        formatDate(u.createdAt.slice(0, 10)),
+      ]),
+    );
+    toast.success("Ro'yxat CSV faylga yuklandi");
+  };
 
   return (
     <div className="space-y-4">
@@ -284,10 +314,20 @@ export function UsersListView({
         title={title}
         description={description}
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" />
-            {createButtonLabel}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              disabled={pageItems.length === 0}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-4 w-4" />
+              CSV eksport
+            </Button>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" />
+              {createButtonLabel}
+            </Button>
+          </div>
         }
       />
 

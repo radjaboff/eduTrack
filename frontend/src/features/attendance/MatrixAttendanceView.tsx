@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Download,
   Edit3,
   MessageSquare,
   RotateCcw,
@@ -43,7 +44,8 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatTime } from '@/lib/format';
+import { downloadCsvFile } from '@/lib/exportCsv';
+import { formatTime, todayTashkentIso } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { formatLessonDateShort } from '@/utils/schedule';
 
@@ -155,7 +157,7 @@ export function MatrixAttendanceView({
     const stillExists = matrix.lessons.some((l) => l.id === activeLessonId);
     if (stillExists) return;
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = todayTashkentIso();
     const todayLesson = matrix.lessons.find((l) => l.lessonDate === todayIso);
     const firstScheduled = matrix.lessons.find(
       (l) => l.status === 'SCHEDULED' && l.lessonDate <= todayIso,
@@ -180,13 +182,15 @@ export function MatrixAttendanceView({
     [matrix, activeLessonId],
   );
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayTashkentIso();
   const canEditLesson = (lesson: MatrixLessonItem | null) =>
     Boolean(isTeacher && lesson && lesson.status !== 'CANCELLED' && lesson.lessonDate <= todayIso);
 
   const invalidateMatrix = () => {
     void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
     void queryClient.invalidateQueries({ queryKey: ['group-lessons', groupId] });
+    void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
   // Davomatni saqlash mutatsiyasi
@@ -622,6 +626,44 @@ export function MatrixAttendanceView({
                 >
                   <CalendarPlus className="h-4 w-4" />
                   Yangi modul yaratish
+                </Button>
+              )}
+
+              {matrix.lessons.length > 0 && matrix.students.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const headers = [
+                      '#',
+                      "O'quvchi",
+                      'Telefon',
+                      'Davomat %',
+                      ...matrix.lessons.map(
+                        (l) => `${l.lessonOrder}-dars (${formatLessonDateShort(l.lessonDate)})`,
+                      ),
+                    ];
+                    const rows = matrix.students.map((st, idx) => [
+                      idx + 1,
+                      st.fullName,
+                      st.phone,
+                      `${st.attendancePercent}%`,
+                      ...matrix.lessons.map((l) => {
+                        if (l.status === 'CANCELLED') return 'Bekor';
+                        const cell = getCellState(l.id, st.studentId, st.records);
+                        return cell.status ? STATUS_LABEL_UZ[cell.status] : '-';
+                      }),
+                    ]);
+                    downloadCsvFile(
+                      `davomat_${matrix.groupName}_modul_${matrix.currentModuleNumber}.csv`,
+                      headers,
+                      rows,
+                    );
+                    toast.success('Davomat jadvali CSV faylga yuklandi');
+                  }}
+                >
+                  <Download className="h-4 w-4" />
+                  CSV
                 </Button>
               )}
             </div>

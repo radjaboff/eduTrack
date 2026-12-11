@@ -232,6 +232,9 @@ export function GroupDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['group-students', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['group', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['groups'] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setSelectedStudentId('');
     },
     onError: (err) => toast.error(parseApiError(err).message),
@@ -244,6 +247,9 @@ export function GroupDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['group-students', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['group', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['groups'] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setTransferTarget(null);
       setTransferGroupId('');
     },
@@ -257,6 +263,9 @@ export function GroupDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['group-students', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['group', groupId] });
       void queryClient.invalidateQueries({ queryKey: ['groups'] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setLeaveTarget(null);
     },
     onError: (err) => toast.error(parseApiError(err).message),
@@ -276,6 +285,8 @@ export function GroupDetailPage() {
     onSuccess: () => {
       toast.success('Dars yaratildi');
       void queryClient.invalidateQueries({ queryKey: ['group-lessons', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
       lessonForm.reset();
       setAddLessonOpen(false);
     },
@@ -292,6 +303,8 @@ export function GroupDetailPage() {
     onSuccess: (created) => {
       toast.success(`${created.length} ta dars yaratildi`);
       void queryClient.invalidateQueries({ queryKey: ['group-lessons', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
       generateForm.reset();
       setGenerateOpen(false);
     },

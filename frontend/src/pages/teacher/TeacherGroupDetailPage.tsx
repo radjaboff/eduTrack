@@ -149,6 +149,8 @@ export function TeacherGroupDetailPage() {
     onSuccess: () => {
       toast.success('Dars yaratildi');
       void queryClient.invalidateQueries({ queryKey: ['group-lessons', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-matrix', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
       lessonForm.reset();
       setAddLessonOpen(false);
     },
@@ -173,6 +175,7 @@ export function TeacherGroupDetailPage() {
     onSuccess: () => {
       toast.success('Vazifa yaratildi');
       void queryClient.invalidateQueries({ queryKey: ['group-assignments', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       assignmentForm.reset();
       setAddAssignmentOpen(false);
     },
@@ -189,6 +192,8 @@ export function TeacherGroupDetailPage() {
     onSuccess: () => {
       toast.success('Imtihon baholari saqlandi');
       void queryClient.invalidateQueries({ queryKey: ['student-grades'] });
+      void queryClient.invalidateQueries({ queryKey: ['group-statistics', groupId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setExamInputs({});
       setExamErrors({});
       setExamFormError(null);
