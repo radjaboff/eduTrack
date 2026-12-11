@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.edutrack: INFO
+
+app:
+  storage:
+    location: ${UPLOAD_DIR:/app/uploads}
+
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}

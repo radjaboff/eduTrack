@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Plus, Receipt } from 'lucide-react';
 import { parseApiError } from '@/api/errors';
 import { getStudentDebtApi, getStudentPaymentsApi } from '@/api/payments.api';
+import type { Payment } from '@/api/types.planned';
 import { EmptyState, ErrorState } from '@/components/shared/StateBlocks';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PAYMENT_METHOD_LABELS, PAYMENT_MODEL_LABELS } from '@/lib/enums';
 import { formatDateTime, formatMoney } from '@/lib/format';
+import { PaymentReceiptModal } from './PaymentReceiptModal';
 import { ReceivePaymentModal } from './ReceivePaymentModal';
 
 interface StudentPaymentsViewProps {
@@ -23,6 +25,7 @@ export function StudentPaymentsView({
   canReceivePayment = false,
 }: StudentPaymentsViewProps) {
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [receiptTarget, setReceiptTarget] = useState<Payment | null>(null);
 
   const debtQuery = useQuery({
     queryKey: ['student-debt', studentId],
@@ -182,9 +185,20 @@ export function StudentPaymentsView({
                       {p.note ? ` · ${p.note}` : ''}
                     </div>
                   </div>
-                  <span className="text-xs text-muted tabular-nums">
-                    {formatDateTime(p.paidAt)}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-muted tabular-nums">
+                      {formatDateTime(p.paidAt)}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`#${p.id} kvitansiyasini ko'rish`}
+                      onClick={() => setReceiptTarget(p)}
+                    >
+                      <Receipt className="h-3.5 w-3.5" />
+                      Chek
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -197,8 +211,14 @@ export function StudentPaymentsView({
           open={receiveOpen}
           onOpenChange={setReceiveOpen}
           defaultStudentId={studentId}
+          onCreated={(created) => setReceiptTarget(created)}
         />
       )}
+
+      <PaymentReceiptModal
+        payment={receiptTarget}
+        onClose={() => setReceiptTarget(null)}
+      />
     </div>
   );
 }

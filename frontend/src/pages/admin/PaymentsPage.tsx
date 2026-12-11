@@ -170,12 +170,11 @@ export function PaymentsPage() {
     if (pageItems.length === 0) return;
     downloadCsvFile(
       `tolovlar_${todayTashkentIso()}.csv`,
-      ['ID', 'Sana', "O'quvchi", 'Telefon', 'Guruh', 'Summa', 'Usul', 'Izoh'],
+      ['ID', 'Sana', "O'quvchi", 'Guruh', 'Summa', 'Usul', 'Izoh'],
       pageItems.map((p) => [
         p.id,
         formatDateTime(p.paidAt),
         p.student.fullName,
-        formatPhone(p.student.phone),
         p.group.name,
         p.amount,
         PAYMENT_METHOD_LABELS[p.method],

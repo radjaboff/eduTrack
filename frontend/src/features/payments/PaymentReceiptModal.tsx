@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/features/auth/useAuth';
 import { PAYMENT_METHOD_LABELS } from '@/lib/enums';
-import { formatDateTime, formatMoney, formatPhone } from '@/lib/format';
+import { formatDateTime, formatMoney } from '@/lib/format';
 
 interface PaymentReceiptModalProps {
   payment: Payment | null;
@@ -18,7 +18,7 @@ interface PaymentReceiptModalProps {
 function buildReceiptText(payment: Payment, centerName: string, currency = 'UZS'): string {
   return [
     `${centerName} — To'lov kvitansiyasi #${payment.id}`,
-    `O'quvchi: ${payment.student.fullName} (${formatPhone(payment.student.phone)})`,
+    `O'quvchi: ${payment.student.fullName}`,
     `Guruh: ${payment.group.name}`,
     `Summa: ${formatMoney(payment.amount, currency)}`,
     `To'lov usuli: ${PAYMENT_METHOD_LABELS[payment.method]}`,
@@ -66,9 +66,8 @@ function openPrintReceiptWindow(payment: Payment, centerName: string, currency =
     <p class="title">${escapeHtml(centerName)}</p>
     <p class="sub">To'lov kvitansiyasi #${payment.id}</p>
   </div>
-  <div class="row"><span class="label">Sana:</span><span class="value">${escapeHtml(formatDateTime(payment.paidAt))}</span></div>
+  <div className="row"><span class="label">Sana:</span><span class="value">${escapeHtml(formatDateTime(payment.paidAt))}</span></div>
   <div class="row"><span class="label">O'quvchi:</span><span class="value">${escapeHtml(payment.student.fullName)}</span></div>
-  <div class="row"><span class="label">Telefon:</span><span class="value">${escapeHtml(formatPhone(payment.student.phone))}</span></div>
   <div class="row"><span class="label">Guruh:</span><span class="value">${escapeHtml(payment.group.name)}</span></div>
   <div class="row"><span class="label">To'lov usuli:</span><span class="value">${escapeHtml(PAYMENT_METHOD_LABELS[payment.method])}</span></div>
   ${payment.note ? `<div class="row"><span class="label">Izoh:</span><span class="value">${escapeHtml(payment.note)}</span></div>` : ''}
@@ -139,10 +138,6 @@ export function PaymentReceiptModal({ payment, onClose }: PaymentReceiptModalPro
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">O'quvchi</dt>
                 <dd className="font-medium text-text text-right">{payment.student.fullName}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">Telefon</dt>
-                <dd className="text-text tabular-nums">{formatPhone(payment.student.phone)}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Guruh</dt>
