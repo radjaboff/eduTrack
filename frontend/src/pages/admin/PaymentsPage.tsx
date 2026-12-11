@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Receipt, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { parseApiError } from '@/api/errors';
 import { listGroupsApi } from '@/api/groups.api';
@@ -18,9 +18,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { PaymentReceiptModal } from '@/features/payments/PaymentReceiptModal';
 import { ReceivePaymentModal } from '@/features/payments/ReceivePaymentModal';
 import { PAYMENT_METHOD_LABELS } from '@/lib/enums';
-import { formatDateTime, formatMoney, formatPhone } from '@/lib/format';
+import { downloadCsvFile } from '@/lib/exportCsv';
+import { formatDateTime, formatMoney, formatPhone, todayTashkentIso } from '@/lib/format';
 
 const ALLOWED_SORT_FIELDS = ['id', 'paidAt', 'amount', 'createdAt'];
 
@@ -41,6 +43,7 @@ export function PaymentsPage() {
   const [studentSearch, setStudentSearch] = useState('');
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<Payment | null>(null);
+  const [receiptTarget, setReceiptTarget] = useState<Payment | null>(null);
 
   const urlStudentId = searchParams.get('studentId') ?? '';
   const urlGroupId = searchParams.get('groupId') ?? '';
@@ -160,6 +163,27 @@ export function PaymentsPage() {
   ];
 
   const pageData = paymentsQuery.data;
+  const pageItems = pageData?.content ?? [];
+  const pageTotalAmount = pageItems.reduce((sum, item) => sum + item.amount, 0);
+
+  const handleExportCsv = () => {
+    if (pageItems.length === 0) return;
+    downloadCsvFile(
+      `tolovlar_${todayTashkentIso()}.csv`,
+      ['ID', 'Sana', "O'quvchi", 'Telefon', 'Guruh', 'Summa', 'Usul', 'Izoh'],
+      pageItems.map((p) => [
+        p.id,
+        formatDateTime(p.paidAt),
+        p.student.fullName,
+        formatPhone(p.student.phone),
+        p.group.name,
+        p.amount,
+        PAYMENT_METHOD_LABELS[p.method],
+        p.note ?? '',
+      ]),
+    );
+    toast.success("To'lovlar ro'yxati CSV faylga yuklandi");
+  };
 
   return (
     <div className="space-y-4">
@@ -167,10 +191,20 @@ export function PaymentsPage() {
         title="To'lovlar"
         description="O'quvchilardan qabul qilingan barcha to'lovlar tarixi"
         actions={
-          <Button onClick={() => setReceiveOpen(true)}>
-            <Plus className="h-4 w-4" />
-            To'lov qabul qilish
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              disabled={pageItems.length === 0}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-4 w-4" />
+              CSV eksport
+            </Button>
+            <Button onClick={() => setReceiveOpen(true)}>
+              <Plus className="h-4 w-4" />
+              To'lov qabul qilish
+            </Button>
+          </div>
         }
       />
 
@@ -224,21 +258,44 @@ export function PaymentsPage() {
         </div>
       </Card>
 
+      {pageItems.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3 text-sm">
+          <span className="text-muted">
+            Ko&apos;rsatilmoqda: <strong className="text-text">{pageItems.length}</strong> ta to&apos;lov (jami {pageData?.totalElements ?? pageItems.length} ta)
+          </span>
+          <span className="text-muted">
+            Sahifa jami:{' '}
+            <strong className="text-success tabular-nums">{formatMoney(pageTotalAmount)}</strong>
+          </span>
+        </div>
+      )}
+
       <DataTable
-        data={pageData?.content ?? []}
+        data={pageItems}
         columns={columns}
         getRowKey={(row) => row.id}
         renderActions={(row) => (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-danger hover:bg-danger-bg"
-            aria-label="To'lovni bekor qilish"
-            onClick={() => setCancelTarget(row)}
-          >
-            <Trash2 className="h-4 w-4" />
-            Bekor qilish
-          </Button>
+          <div className="flex items-center justify-end gap-1.5">
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label="Kvitansiyani ko'rish"
+              onClick={() => setReceiptTarget(row)}
+            >
+              <Receipt className="h-4 w-4" />
+              Chek
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-danger hover:bg-danger-bg"
+              aria-label="To'lovni bekor qilish"
+              onClick={() => setCancelTarget(row)}
+            >
+              <Trash2 className="h-4 w-4" />
+              Bekor qilish
+            </Button>
+          </div>
         )}
         renderMobileCard={(row) => (
           <div className="space-y-2">
@@ -254,6 +311,12 @@ export function PaymentsPage() {
               <span className="text-xs text-muted tabular-nums">{formatDateTime(row.paidAt)}</span>
             </div>
             {row.note && <p className="text-xs text-muted">{row.note}</p>}
+            <div className="flex justify-end pt-1">
+              <Button size="sm" variant="secondary" onClick={() => setReceiptTarget(row)}>
+                <Receipt className="h-3.5 w-3.5" />
+                Chek
+              </Button>
+            </div>
           </div>
         )}
         isLoading={paymentsQuery.isLoading}
@@ -291,7 +354,16 @@ export function PaymentsPage() {
         }
       />
 
-      <ReceivePaymentModal open={receiveOpen} onOpenChange={setReceiveOpen} />
+      <ReceivePaymentModal
+        open={receiveOpen}
+        onOpenChange={setReceiveOpen}
+        onCreated={(created) => setReceiptTarget(created)}
+      />
+
+      <PaymentReceiptModal
+        payment={receiptTarget}
+        onClose={() => setReceiptTarget(null)}
+      />
 
       <ConfirmDialog
         open={Boolean(cancelTarget)}

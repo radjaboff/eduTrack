@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatPercent, formatTime } from '@/lib/format';
+import { formatPercent, formatTime, todayTashkentIso } from '@/lib/format';
 
 // T-01: O'qituvchi bosh sahifasi (bugungi darslar, guruhlar va tezkor davomat)
 export function TeacherDashboardPage() {
@@ -31,7 +31,7 @@ export function TeacherDashboardPage() {
     groupName: string;
     lessonId: number | null;
   }) => {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = todayTashkentIso();
     if (lesson.lessonId) {
       navigate(`/teacher/lessons/${lesson.lessonId}/attendance`, {
         state: {

@@ -112,6 +112,24 @@ export function formatFileSize(bytes?: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
 
+// Toshkent vaqti (UTC+5) bo'yicha bugungi ISO sanani (YYYY-MM-DD) qaytaradi
+export function todayTashkentIso(): string {
+  const shifted = new Date(Date.now() + TASHKENT_OFFSET_MS);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// Toshkent vaqti (UTC+5) bo'yicha N kun oldingi ISO sanani (YYYY-MM-DD) qaytaradi
+export function daysAgoTashkentIso(daysBack: number): string {
+  const shifted = new Date(Date.now() + TASHKENT_OFFSET_MS - daysBack * 86_400_000);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 // Toshkent vaqtida kiritilgan datetime-local (YYYY-MM-DDTHH:mm) qiymatini UTC ISO Instant ga o'giradi
 export function tashkentDateTimeToUtcIso(localValue: string): string {
   const normalized = localValue.length === 16 ? `${localValue}:00` : localValue;

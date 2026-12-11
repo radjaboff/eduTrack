@@ -82,8 +82,20 @@ export function CreateCenterModal({ open, onOpenChange }: CreateCenterModalProps
 
   const mutation = useMutation({
     mutationFn: createCenterApi,
-    onSuccess: () => {
-      toast.success('Yangi markaz yaratildi');
+    onSuccess: (created, variables) => {
+      const onboardingText = [
+        `Markaz: ${created.name}`,
+        `Admin login: ${variables.adminPhone}`,
+        `Parol: ${variables.adminPassword}`,
+      ].join('\n');
+      toast.success('Yangi markaz yaratildi', {
+        action: {
+          label: 'Kirishni nusxalash',
+          onClick: () => {
+            void navigator.clipboard.writeText(onboardingText);
+          },
+        },
+      });
       void queryClient.invalidateQueries({ queryKey: ['centers'] });
       reset();
       onOpenChange(false);

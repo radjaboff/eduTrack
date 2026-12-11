@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Phone, Plus } from 'lucide-react';
+import { Copy, Download, Phone, Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { parseApiError } from '@/api/errors';
 import { listGroupsApi } from '@/api/groups.api';
 import { listDebtorsApi } from '@/api/payments.api';
@@ -11,8 +12,10 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
+import { useAuth } from '@/features/auth/useAuth';
 import { ReceivePaymentModal } from '@/features/payments/ReceivePaymentModal';
-import { formatDateTime, formatMoney, formatPhone } from '@/lib/format';
+import { downloadCsvFile } from '@/lib/exportCsv';
+import { formatDateTime, formatMoney, formatPhone, todayTashkentIso } from '@/lib/format';
 
 const ALLOWED_SORT_FIELDS = ['debt', 'lastPaymentAt'];
 
@@ -28,6 +31,7 @@ function parseSortParam(raw: string | null): SortState {
 
 // A-10: Qarzdor o'quvchilar ro'yxati sahifasi
 export function DebtorsPage() {
+  const { center } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [payTarget, setPayTarget] = useState<{ studentId: number; groupId: number } | null>(null);
 
@@ -107,12 +111,55 @@ export function DebtorsPage() {
   ];
 
   const pageData = debtorsQuery.data;
+  const pageItems = pageData?.content ?? [];
+  const pageTotalDebt = pageItems.reduce((sum, row) => sum + row.debt, 0);
+  const centerName = center?.name ?? "o'quv markazi";
+
+  // Telegram/SMS orqali yuborish uchun eslatma matnini buferga nusxalaydi
+  const handleCopyReminder = async (row: Debtor) => {
+    const text = `Assalomu alaykum, ${row.student.fullName}! "${centerName}" dagi "${row.groupName}" guruhi bo'yicha ${formatMoney(row.debt)} qarzdorlikni to'lashingizni eslatib o'tamiz.`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Eslatma matni buferga nusxalandi");
+    } catch {
+      toast.error("Matnni nusxalab bo'lmadi");
+    }
+  };
+
+  // Qarzdorlar ro'yxatini CSV faylga yuklaydi
+  const handleExportCsv = () => {
+    if (pageItems.length === 0) return;
+    downloadCsvFile(
+      `qarzdorlar_${todayTashkentIso()}.csv`,
+      ["O'quvchi", 'Telefon', 'Guruh', 'Kutilgan', "To'langan", 'Qarz', "Oxirgi to'lov"],
+      pageItems.map((row) => [
+        row.student.fullName,
+        formatPhone(row.student.phone),
+        row.groupName,
+        row.expected,
+        row.paid,
+        row.debt,
+        formatDateTime(row.lastPaymentAt),
+      ]),
+    );
+    toast.success("Qarzdorlar ro'yxati CSV faylga yuklandi");
+  };
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="Qarzdorlar"
         description="To'lov qarzi mavjud o'quvchi-guruh juftliklari"
+        actions={
+          <Button
+            variant="secondary"
+            disabled={pageItems.length === 0}
+            onClick={handleExportCsv}
+          >
+            <Download className="h-4 w-4" />
+            CSV eksport
+          </Button>
+        }
       />
 
       <Card className="p-4">
@@ -138,12 +185,33 @@ export function DebtorsPage() {
         </div>
       </Card>
 
+      {pageItems.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3 text-sm">
+          <span className="text-muted">
+            Qarzdorlar: <strong className="text-text">{pageData?.totalElements ?? pageItems.length}</strong> ta
+          </span>
+          <span className="text-muted">
+            Sahifadagi jami qarz:{' '}
+            <strong className="text-danger tabular-nums">{formatMoney(pageTotalDebt)}</strong>
+          </span>
+        </div>
+      )}
+
       <DataTable
-        data={pageData?.content ?? []}
+        data={pageItems}
         columns={columns}
         getRowKey={(row) => `${row.student.id}-${row.groupId}`}
         renderActions={(row) => (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-1.5">
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={`${row.student.fullName} uchun eslatma nusxalash`}
+              onClick={() => void handleCopyReminder(row)}
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Eslatma
+            </Button>
             <a
               href={`tel:${row.student.phone}`}
               aria-label={`${row.student.fullName} ga qo'ng'iroq qilish`}
@@ -164,7 +232,7 @@ export function DebtorsPage() {
           </div>
         )}
         renderMobileCard={(row) => (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="font-semibold text-text">{row.student.fullName}</div>
@@ -179,6 +247,25 @@ export function DebtorsPage() {
             <div className="flex justify-between text-xs text-muted tabular-nums">
               <span>Kutilgan: {formatMoney(row.expected)}</span>
               <span>To'langan: {formatMoney(row.paid)}</span>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void handleCopyReminder(row)}
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Eslatma
+              </Button>
+              <Button
+                size="sm"
+                onClick={() =>
+                  setPayTarget({ studentId: row.student.id, groupId: row.groupId })
+                }
+              >
+                <Plus className="h-3.5 w-3.5" />
+                To'lov
+              </Button>
             </div>
           </div>
         )}

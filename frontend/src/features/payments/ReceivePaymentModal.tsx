@@ -8,6 +8,7 @@ import { listStudentGroupsApi } from '@/api/enrollments.api';
 import { handleFormApiError } from '@/api/errors';
 import { createPaymentApi, getStudentDebtApi } from '@/api/payments.api';
 import type { PaymentMethod } from '@/api/types';
+import type { Payment } from '@/api/types.planned';
 import { listUsersApi } from '@/api/users.api';
 import { Combobox } from '@/components/shared/Combobox';
 import { Modal } from '@/components/shared/Modal';
@@ -41,6 +42,7 @@ interface ReceivePaymentModalProps {
   onOpenChange: (open: boolean) => void;
   defaultStudentId?: number;
   defaultGroupId?: number;
+  onCreated?: (payment: Payment) => void;
 }
 
 // A-09, A-10 va A-03 uchun umumiy To'lov qabul qilish modali
@@ -49,6 +51,7 @@ export function ReceivePaymentModal({
   onOpenChange,
   defaultStudentId,
   defaultGroupId,
+  onCreated,
 }: ReceivePaymentModalProps) {
   const queryClient = useQueryClient();
   const [studentSearch, setStudentSearch] = useState('');
@@ -127,7 +130,7 @@ export function ReceivePaymentModal({
           : undefined,
         note: values.note?.trim() || undefined,
       }),
-    onSuccess: () => {
+    onSuccess: (created) => {
       toast.success("To'lov qabul qilindi");
       void queryClient.invalidateQueries({ queryKey: ['payments'] });
       void queryClient.invalidateQueries({ queryKey: ['debtors'] });
@@ -135,6 +138,7 @@ export function ReceivePaymentModal({
       void queryClient.invalidateQueries({ queryKey: ['student-debt'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       onOpenChange(false);
+      onCreated?.(created);
     },
     onError: (err) => handleFormApiError(err, setError),
   });
@@ -206,21 +210,34 @@ export function ReceivePaymentModal({
 
         {currentGroupDebt && (
           <div className="rounded-control border border-border bg-bg p-3 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-muted">Joriy qarz:</span>
-              <span
-                className={
-                  currentGroupDebt.debt > 0
-                    ? 'font-semibold text-danger tabular-nums'
-                    : 'font-semibold text-success tabular-nums'
-                }
-              >
-                {currentGroupDebt.debt > 0
-                  ? formatMoney(currentGroupDebt.debt, debtQuery.data?.currency)
-                  : currentGroupDebt.debt === 0
-                    ? "To'langan"
-                    : `Oldindan to'langan (${formatMoney(Math.abs(currentGroupDebt.debt), debtQuery.data?.currency)})`}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={
+                    currentGroupDebt.debt > 0
+                      ? 'font-semibold text-danger tabular-nums'
+                      : 'font-semibold text-success tabular-nums'
+                  }
+                >
+                  {currentGroupDebt.debt > 0
+                    ? formatMoney(currentGroupDebt.debt, debtQuery.data?.currency)
+                    : currentGroupDebt.debt === 0
+                      ? "To'langan"
+                      : `Oldindan to'langan (${formatMoney(Math.abs(currentGroupDebt.debt), debtQuery.data?.currency)})`}
+                </span>
+                {currentGroupDebt.debt > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setValue('amount', currentGroupDebt.debt, { shouldValidate: true })
+                    }
+                    className="rounded-control border border-primary-600/40 bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-sky-300 hover:bg-primary-100 transition-colors"
+                  >
+                    Qarzni to'ldirish
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}

@@ -22,16 +22,13 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatMoney, formatPercent } from '@/lib/format';
+import { daysAgoTashkentIso, formatMoney, formatPercent, todayTashkentIso } from '@/lib/format';
 
-// Standart sana oralig'ini hisoblash yordamchisi
+// Standart sana oralig'ini hisoblash yordamchisi (Toshkent vaqt zonasi UTC+5)
 function defaultDateRange(daysBack: number) {
-  const end = new Date();
-  const start = new Date();
-  start.setDate(start.getDate() - daysBack);
   return {
-    from: start.toISOString().slice(0, 10),
-    to: end.toISOString().slice(0, 10),
+    from: daysAgoTashkentIso(daysBack),
+    to: todayTashkentIso(),
   };
 }
 

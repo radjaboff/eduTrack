@@ -33,6 +33,17 @@ const ALL_FEATURES: Feature[] = [
   'NOTIFICATIONS',
 ];
 
+// O'quv markazlariga tez tarif qo'llash uchun tayyor shablonlar
+const FEATURE_PLAN_PRESETS: Array<{
+  key: string;
+  label: string;
+  enabled: Feature[];
+}> = [
+  { key: 'START', label: 'Start (Bazaviy)', enabled: [] },
+  { key: 'STANDARD', label: 'Standart', enabled: ['MATERIALS', 'ASSIGNMENTS', 'GRADES'] },
+  { key: 'PRO', label: "Pro (To'liq)", enabled: ALL_FEATURES },
+];
+
 // S-02: Markaz ma'lumotlari, holati va modullarini (feature flag) boshqarish sahifasi
 export function CenterDetailPage() {
   const { id } = useParams();
@@ -247,14 +258,33 @@ export function CenterDetailPage() {
               O'chirilgan modul markaz foydalanuvchilariga ko'rinmaydi.
             </p>
           </div>
-          <Button
-            disabled={!hasFeatureChanges}
-            loading={featuresMutation.isPending}
-            onClick={() => featuresMutation.mutate()}
-          >
-            <Save className="h-4 w-4" />
-            Saqlash
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {FEATURE_PLAN_PRESETS.map((preset) => (
+              <Button
+                key={preset.key}
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  const next: Partial<Record<Feature, boolean>> = {};
+                  ALL_FEATURES.forEach((f) => {
+                    next[f] = preset.enabled.includes(f);
+                  });
+                  setDraftFeatures(next);
+                }}
+              >
+                {preset.label}
+              </Button>
+            ))}
+            <Button
+              disabled={!hasFeatureChanges}
+              loading={featuresMutation.isPending}
+              onClick={() => featuresMutation.mutate()}
+            >
+              <Save className="h-4 w-4" />
+              Saqlash
+            </Button>
+          </div>
         </div>
 
         {featuresQuery.isLoading ? (
