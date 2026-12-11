@@ -1,0 +1,9 @@
+# Integratsion testlar uchun profil sozlamalari (@ActiveProfiles("test"))
+app:
+  jwt:
+    secret: dGVzdC1qd3Qtc2VjcmV0LWtleS1mb3ItZWR1dHJhY2staW50ZWdyYXRpb24tdGVzdHMtMzItYnl0ZXM=
+  bootstrap:
+    super-admin-phone: "+998900000000"
+    super-admin-password: "SuperParol123"
+  storage:
+    location: ./target/test-uploads

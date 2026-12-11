@@ -6,7 +6,7 @@ export function buildAttendanceRecords(
 ): AttendanceMark[] {
   return items
     .filter((item): item is { studentId: number; status: AttendanceStatus; note: string } =>
-      item.status !== null,
+      item.status !== null && item.status !== undefined,
     )
     .map((item) => ({
       studentId: item.studentId,

@@ -56,7 +56,7 @@ export function LessonAttendancePage() {
       attendanceQuery.data.map((item) => ({
         studentId: item.studentId,
         fullName: item.fullName,
-        status: item.status,
+        status: item.status ?? null,
         note: item.note ?? '',
         noteExpanded: Boolean(item.note),
       })),
@@ -166,7 +166,7 @@ export function LessonAttendancePage() {
           {/* O'quvchilar ro'yxati */}
           <div className="divide-y divide-border">
             {rows.map((row) => {
-              const unmarked = row.status === null;
+              const unmarked = !row.status;
               return (
                 <div
                   key={row.studentId}
