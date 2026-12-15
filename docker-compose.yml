@@ -5,6 +5,8 @@ services:
     image: postgres:16-alpine
     # Konteyner nomi
     container_name: edutrack-db
+    # Kompyuter yoki Docker qayta yonganda baza ham avtomatik yonadi
+    restart: unless-stopped
     environment:
       # Yaratiladigan baza nomi (.env dan)
       POSTGRES_DB: ${DB_NAME}
